@@ -209,7 +209,7 @@ class EditAddressView(View):
         """Get request for the edit address page."""
         if request.user.is_authenticated:
             address_id = kwargs['pk']
-            address = get_object_or_404(Address, id=address_id)
+            address = get_object_or_404(Address, id=address_id, user=request.user)
             address_form = AddressForm(instance=address)
             user = request.user.username
             context = {
@@ -232,7 +232,7 @@ class EditAddressView(View):
         """Post request for the edit address page."""
         if request.user.is_authenticated:
             address_id = kwargs['pk']
-            address = get_object_or_404(Address, id=address_id)
+            address = get_object_or_404(Address, id=address_id, user=request.user)
             address_form = AddressForm(request.POST, instance=address)
             user = request.user.username
             context = {
@@ -266,7 +266,7 @@ class DeleteAddressView(View):
         """Get request for the delete address page."""
         if request.user.is_authenticated:
             address_id = kwargs['pk']
-            address = get_object_or_404(Address, id=address_id)
+            address = get_object_or_404(Address, id=address_id, user=request.user)
             address.delete()
             return HttpResponseRedirect(
                 reverse(
@@ -285,9 +285,9 @@ class ChangePrimaryAddressView(View):
     """View for changing primary address."""
     def post(self, request, *args, **kwargs):
         """Post request for changing primary address."""
-        if request.is_ajax():
+        if request.is_ajax() and request.user.is_authenticated:
             address_id = request.POST['address_id']
-            address = get_object_or_404(Address, id=address_id)
+            address = get_object_or_404(Address, id=address_id, user=request.user)
             primary = True
             if address.is_primary:
                 address.is_primary = False
